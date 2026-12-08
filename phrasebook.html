@@ -625,6 +625,43 @@ tbody td.col-meta { vertical-align: middle; text-align: center; padding-inline: 
 .fnd-detail { font-size: 14px; color: var(--text-muted); line-height: 1.5; }
 .fnd-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 6px; }
 
+/* ── TTS buttons ─────────────────────────────────────────────────── */
+.tts-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border: none;
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  border-radius: 4px;
+  padding: 0;
+  flex-shrink: 0;
+  transition: color .12s, background .12s;
+}
+.tts-btn:hover { color: var(--accent); background: var(--surface-alt); }
+.tts-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+
+@keyframes tts-pulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: .35; }
+}
+.tts-btn.speaking {
+  color: var(--accent);
+  animation: tts-pulse 1.4s ease infinite;
+}
+@media (prefers-reduced-motion: reduce) { .tts-btn.speaking { animation: none; } }
+
+/* phrase + TTS button inline in table cells */
+.phrase-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+}
+.phrase-line .tts-btn { margin-top: 1px; }
+
 /* ── Status bar ──────────────────────────────────────────────────── */
 .status {
   position: fixed;
@@ -746,6 +783,9 @@ tbody td.col-meta { vertical-align: middle; text-align: center; padding-inline: 
           <div class="cf-meta">
             <span class="lv" id="cf-lv"></span>
             <span class="cf-subcat" id="cf-subcat"></span>
+            <button class="tts-btn" id="tts-front" title="Listen" aria-label="Listen" hidden>
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6v4h3l4 3V3L5 6H2z"/><path d="M11.5 4.5a4.5 4.5 0 0 1 0 7"/></svg>
+            </button>
           </div>
         </div>
         <!-- Back face -->
@@ -753,6 +793,9 @@ tbody td.col-meta { vertical-align: middle; text-align: center; padding-inline: 
           <div class="cb-prompt" id="cb-prompt"></div>
           <div class="cb-lang" id="cb-lang"></div>
           <div class="cb-answer" id="cb-answer"></div>
+          <button class="tts-btn" id="tts-back" title="Listen" aria-label="Listen" hidden>
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6v4h3l4 3V3L5 6H2z"/><path d="M11.5 4.5a4.5 4.5 0 0 1 0 7"/></svg>
+          </button>
           <div class="cb-note" id="cb-note"></div>
         </div>
       </div>
@@ -859,6 +902,102 @@ tbody td.col-meta { vertical-align: middle; text-align: center; padding-inline: 
   let fcFrom   = 'pl';
   let fcTo     = 'en';
 
+  /* ── Speech synthesis ──────────────────────────────────────────── */
+  const LANG_CODES = {
+    pl: ['pl-PL', 'pl'],
+    en: ['en-US', 'en-GB', 'en-AU', 'en-IE', 'en-IN', 'en'],
+    be: ['be-BY', 'be'],
+  };
+
+  const SPEAKER_SVG =
+    '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor"' +
+    ' stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<path d="M2 6v4h3l4 3V3L5 6H2z"/><path d="M11.5 4.5a4.5 4.5 0 0 1 0 7"/></svg>';
+
+  let availLangs = new Set();   // lowercase lang codes that have a voice
+
+  function detectVoices() {
+    if (!window.speechSynthesis) return;
+    const voices = speechSynthesis.getVoices();
+    if (!voices.length) return;   // not ready yet — wait for voiceschanged
+    availLangs = new Set();
+    voices.forEach(v => {
+      availLangs.add(v.lang.toLowerCase());
+      availLangs.add(v.lang.toLowerCase().split('-')[0]);
+    });
+    updateTtsButtons();
+  }
+
+  if (window.speechSynthesis) {
+    speechSynthesis.addEventListener('voiceschanged', detectVoices);
+    detectVoices();
+  }
+
+  function hasVoice(lang) {
+    if (!window.speechSynthesis) return false;
+    const codes = LANG_CODES[lang] || [lang];
+    return codes.some(c => availLangs.has(c.toLowerCase()));
+  }
+
+  function findVoice(lang) {
+    const voices = speechSynthesis.getVoices();
+    const codes  = LANG_CODES[lang] || [lang];
+    for (const code of codes) {
+      const v = voices.find(v => v.lang.toLowerCase() === code.toLowerCase());
+      if (v) return v;
+    }
+    // prefix fallback (e.g. 'pl' matches 'pl-PL')
+    const prefix = codes[0].split('-')[0].toLowerCase();
+    return voices.find(v => v.lang.toLowerCase().startsWith(prefix)) || null;
+  }
+
+  function speak(text, lang, btn) {
+    if (!window.speechSynthesis || !text) return;
+    // toggle: click again to stop
+    if (btn && btn.classList.contains('speaking')) {
+      speechSynthesis.cancel();
+      return;
+    }
+    speechSynthesis.cancel();
+    document.querySelectorAll('.tts-btn.speaking').forEach(b => b.classList.remove('speaking'));
+    const utt  = new SpeechSynthesisUtterance(text);
+    const voice = findVoice(lang);
+    if (voice) utt.voice = voice;
+    utt.lang = (LANG_CODES[lang] || [lang])[0];
+    utt.rate = 0.88;
+    if (btn) {
+      btn.classList.add('speaking');
+      utt.onend  = () => btn.classList.remove('speaking');
+      utt.onerror = () => btn.classList.remove('speaking');
+    }
+    speechSynthesis.speak(utt);
+  }
+
+  function makeTtsBtn(lang, text) {
+    const btn = document.createElement('button');
+    btn.className = 'tts-btn';
+    btn.dataset.ttsLang = lang;
+    btn.title = 'Listen';
+    btn.setAttribute('aria-label', 'Listen');
+    btn.hidden = !hasVoice(lang);
+    btn.innerHTML = SPEAKER_SVG;
+    btn.addEventListener('click', e => { e.stopPropagation(); speak(text, lang, btn); });
+    return btn;
+  }
+
+  /* called after voiceschanged to reveal/hide buttons already in the DOM */
+  function updateTtsButtons() {
+    document.querySelectorAll('.tts-btn[data-tts-lang]').forEach(btn => {
+      if (btn.id === 'tts-front' || btn.id === 'tts-back') return; // handled by showCard
+      btn.hidden = !hasVoice(btn.dataset.ttsLang);
+    });
+    // also update the static card buttons if a card is showing
+    const front = document.getElementById('tts-front');
+    const back  = document.getElementById('tts-back');
+    if (front && front.dataset.ttsLang) front.hidden = !hasVoice(front.dataset.ttsLang);
+    if (back  && back.dataset.ttsLang)  back.hidden  = !hasVoice(back.dataset.ttsLang);
+  }
+
   /* ── Element refs ───────────────────────────────────────────────── */
   const tbody    = document.getElementById('tbody');
   const countEl  = document.getElementById('count');
@@ -949,10 +1088,18 @@ tbody td.col-meta { vertical-align: middle; text-align: center; padding-inline: 
         td.className = 'col-' + lang;
         if (hidden[lang]) td.hidden = true;
 
+        const phraseWrap = document.createElement('div');
+        phraseWrap.className = 'phrase-line';
+
         const phrase = document.createElement('span');
         phrase.className = 'phrase';
         phrase.textContent = p[lang] || '—';
-        td.appendChild(phrase);
+        phraseWrap.appendChild(phrase);
+
+        if (window.speechSynthesis && p[lang]) {
+          phraseWrap.appendChild(makeTtsBtn(lang, p[lang]));
+        }
+        td.appendChild(phraseWrap);
 
         if (lang === 'pl' && p.notes) {
           const btn = document.createElement('button');
@@ -1227,6 +1374,21 @@ tbody td.col-meta { vertical-align: middle; text-align: center; padding-inline: 
     noteEl.textContent = p.notes || '';
     noteEl.hidden = !p.notes;
 
+    /* TTS card buttons */
+    const ttsFront = document.getElementById('tts-front');
+    ttsFront.dataset.ttsLang = fcFrom;
+    ttsFront.dataset.ttsText = p[fcFrom] || '';
+    ttsFront.hidden = !hasVoice(fcFrom);
+
+    const ttsBack = document.getElementById('tts-back');
+    ttsBack.dataset.ttsLang = fcTo;
+    ttsBack.dataset.ttsText = p[fcTo] || '';
+    ttsBack.hidden = !hasVoice(fcTo);
+
+    /* stop any in-progress speech */
+    if (window.speechSynthesis) speechSynthesis.cancel();
+    document.querySelectorAll('.tts-btn.speaking').forEach(b => b.classList.remove('speaking'));
+
     const pct = Math.round(deckIdx / deck.length * 100);
     document.getElementById('fc-fill').style.width  = pct + '%';
     document.getElementById('fc-count').textContent = (deckIdx + 1) + ' / ' + deck.length;
@@ -1307,6 +1469,17 @@ tbody td.col-meta { vertical-align: middle; text-align: center; padding-inline: 
   document.getElementById('btn-flip').addEventListener('click', e => {
     e.stopPropagation();
     flipCard();
+  });
+
+  document.getElementById('tts-front').addEventListener('click', e => {
+    e.stopPropagation();
+    const btn = e.currentTarget;
+    speak(btn.dataset.ttsText, btn.dataset.ttsLang, btn);
+  });
+  document.getElementById('tts-back').addEventListener('click', e => {
+    e.stopPropagation();
+    const btn = e.currentTarget;
+    speak(btn.dataset.ttsText, btn.dataset.ttsLang, btn);
   });
   document.getElementById('btn-again').addEventListener('click', () => advance(1));
   document.getElementById('btn-hard').addEventListener('click',  () => advance(3));

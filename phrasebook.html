@@ -680,6 +680,35 @@ tbody td.col-meta { vertical-align: middle; text-align: center; padding-inline: 
 .nr-legend { display: flex; align-items: center; gap: 6px; }
 .nr-swatch { width: 10px; height: 10px; border-radius: 2px; background: var(--amber); flex-shrink: 0; }
 
+/* ── UI language selector ────────────────────────────────────────── */
+.ui-lang-grp {
+  display: flex;
+  margin-left: auto;
+  flex-shrink: 0;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  overflow: hidden;
+  background: var(--bg);
+}
+.ui-lang-btn {
+  padding: 5px 9px;
+  border: none;
+  border-right: 1px solid var(--border);
+  background: none;
+  color: var(--text-muted);
+  font-family: 'Source Sans 3', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: background .15s, color .15s;
+  user-select: none;
+  line-height: 1;
+}
+.ui-lang-btn:last-child { border-right: none; }
+.ui-lang-btn.on { background: var(--accent); color: #fff; }
+.ui-lang-btn:not(.on):hover { background: var(--surface-alt); color: var(--text); }
+
 /* ── Responsive ──────────────────────────────────────────────────── */
 @media (max-width: 600px) {
   .hdr { padding: 10px 14px; }
@@ -741,6 +770,13 @@ tbody td.col-meta { vertical-align: middle; text-align: center; padding-inline: 
         <button class="dir-btn" data-from="be" data-to="pl">BE → PL</button>
       </div>
     </div>
+
+    <!-- UI language selector -->
+    <div class="ui-lang-grp" id="ui-lang-grp" role="group" aria-label="Interface language">
+      <button class="ui-lang-btn" data-uilang="pl">PL</button>
+      <button class="ui-lang-btn on" data-uilang="en">EN</button>
+      <button class="ui-lang-btn" data-uilang="be">BE</button>
+    </div>
   </div>
 </header>
 
@@ -750,15 +786,15 @@ tbody td.col-meta { vertical-align: middle; text-align: center; padding-inline: 
   <div class="fc-stats" id="fc-stats" hidden>
     <span class="fcs-item">
       <span class="fcs-dot fcs-dot-due" aria-hidden="true"></span>
-      <span class="fcs-n" id="fcs-due-n">0</span> due
+        <span class="fcs-n" id="fcs-due-n">0</span> <span id="stat-lbl-due">due</span>
     </span>
     <span class="fcs-item">
       <span class="fcs-dot fcs-dot-new" aria-hidden="true"></span>
-      <span class="fcs-n" id="fcs-new-n">0</span> new
+      <span class="fcs-n" id="fcs-new-n">0</span> <span id="stat-lbl-new">new</span>
     </span>
     <span class="fcs-item">
       <span class="fcs-dot fcs-dot-mastered" aria-hidden="true"></span>
-      <span class="fcs-n" id="fcs-mastered-n">0</span> mastered
+      <span class="fcs-n" id="fcs-mastered-n">0</span> <span id="stat-lbl-mastered">mastered</span>
     </span>
   </div>
 
@@ -829,7 +865,7 @@ tbody td.col-meta { vertical-align: middle; text-align: center; padding-inline: 
   <!-- All caught up -->
   <div id="fc-nothing-due" class="fc-nothing-due" hidden>
     <div class="fnd-check" aria-hidden="true">✓</div>
-    <div class="fnd-title">All caught up!</div>
+    <div class="fnd-title" id="fnd-title">All caught up!</div>
     <div class="fnd-detail" id="fnd-detail"></div>
     <div class="fnd-actions">
       <button class="btn-fc btn-browse-link" id="btn-nd-browse">Back to browse</button>
@@ -876,7 +912,7 @@ tbody td.col-meta { vertical-align: middle; text-align: center; padding-inline: 
   <span id="count" aria-live="polite"></span>
   <span class="nr-legend" id="nr-legend">
     <span class="nr-swatch" aria-hidden="true"></span>
-    needs review
+    <span id="nr-text">needs review</span>
   </span>
 </footer>
 
@@ -901,6 +937,208 @@ tbody td.col-meta { vertical-align: middle; text-align: center; padding-inline: 
   let fcAgain   = 0;
   let fcFrom   = 'pl';
   let fcTo     = 'en';
+
+  /* ══════════════════════════════════════════════════════════════════
+     LOCALISATION
+  ══════════════════════════════════════════════════════════════════ */
+
+  const LS_LANG_KEY = 'lang-trainer-ui-lang';
+  let uiLang = (function () {
+    try { return localStorage.getItem(LS_LANG_KEY) || 'en'; } catch { return 'en'; }
+  })();
+
+  const TRANSLATIONS = {
+    en: {
+      modeBrowse:        'Browse',
+      modeCards:         'Flashcards',
+      searchPlaceholder: 'Search phrases…',
+      searchAriaLabel:   'Search phrases',
+      filterCategory:    'Filter by category',
+      allCategories:     'All categories',
+      colLevel:          'Level',
+      colPolish:         'Polish',
+      colEnglish:        'English',
+      colBelarusian:     'Belarusian',
+      langToggleLabel:   'Show or hide language columns',
+      dirPickerLabel:    'Practice direction',
+      statsDue:          'due',
+      statsNew:          'new',
+      statsMastered:     'mastered',
+      btnFlip:           'Flip',
+      btnAgain:          'Again',
+      btnHard:           'Hard',
+      btnGood:           'Good',
+      btnEasy:           'Easy',
+      btnRestart:        'Restart deck',
+      btnBackBrowse:     'Back to browse',
+      allCaughtUp:       'All caught up!',
+      nextDueIn:         'Next card due in {dur}.',
+      allReviewed:       'All cards reviewed.',
+      noPhrases:         'No verified phrases in this selection.',
+      noPhrasesNote:     'Entries marked “needs review” are excluded from flashcards.',
+      noMatchSearch:     'No phrases match your search.',
+      needsReview:       'needs review',
+      listenLabel:       'Listen',
+      noteLabel:         'note',
+      hideLabel:         'hide',
+      nPhrases:          '{n} phrases',
+      nOfPhrases:        '{n} of {total} phrases',
+      nCardsInDeck:      '{n} cards in deck',
+      nCardsCompleted:   '{n} cards completed',
+      noVerifiedPhrases: 'No verified phrases',
+      allCaughtUpStatus: 'All caught up',
+      durationLessHour:  'less than an hour',
+      durationHour:      'h',
+      durationDay:       'd',
+    },
+    pl: {
+      modeBrowse:        'Przeglądaj',
+      modeCards:         'Fiszki',
+      searchPlaceholder: 'Szukaj fraz…',
+      searchAriaLabel:   'Szukaj fraz',
+      filterCategory:    'Filtruj wg kategorii',
+      allCategories:     'Wszystkie kategorie',
+      colLevel:          'Poziom',
+      colPolish:         'Polski',
+      colEnglish:        'Angielski',
+      colBelarusian:     'Białoruski',
+      langToggleLabel:   'Pokaż lub ukryj kolumny językowe',
+      dirPickerLabel:    'Kierunek nauki',
+      statsDue:          'do powtórki',
+      statsNew:          'nowe',
+      statsMastered:     'opanowane',
+      btnFlip:           'Odwróć',
+      btnAgain:          'Jeszcze raz',
+      btnHard:           'Trudne',
+      btnGood:           'Dobrze',
+      btnEasy:           'Łatwe',
+      btnRestart:        'Zacznij od nowa',
+      btnBackBrowse:     'Powrót do przeglądania',
+      allCaughtUp:       'Wszystko na bieżąco!',
+      nextDueIn:         'Następna karta za {dur}.',
+      allReviewed:       'Wszystkie karty przejrzane.',
+      noPhrases:         'Brak zweryfikowanych fraz w tym wyborze.',
+      noPhrasesNote:     'Wpisy oznaczone ‚do sprawdzenia„ są wykluczone z fiszek.',
+      noMatchSearch:     'Brak fraz pasujących do wyszukiwania.',
+      needsReview:       'do sprawdzenia',
+      listenLabel:       'Słuchaj',
+      noteLabel:         'nota',
+      hideLabel:         'ukryj',
+      nPhrases:          '{n} fraz',
+      nOfPhrases:        '{n} z {total} fraz',
+      nCardsInDeck:      '{n} kart w talii',
+      nCardsCompleted:   '{n} kart ukończono',
+      noVerifiedPhrases: 'Brak zweryfikowanych fraz',
+      allCaughtUpStatus: 'Wszystko na bieżąco',
+      durationLessHour:  'mniej niż godzina',
+      durationHour:      'g',
+      durationDay:       'd',
+    },
+    be: {
+      modeBrowse:        'Агляд',
+      modeCards:         'Флэшкарткі',
+      searchPlaceholder: 'Пошук фраз…',
+      searchAriaLabel:   'Пошук фраз',
+      filterCategory:    'Фільтр па катэгорыі',
+      allCategories:     'Усе катэгорыі',
+      colLevel:          'Узровень',
+      colPolish:         'Польская',
+      colEnglish:        'Англійская',
+      colBelarusian:     'Беларуская',
+      langToggleLabel:   'Паказаць або схаваць моўныя стаўпкі',
+      dirPickerLabel:    'Кірунак навучання',
+      statsDue:          'да паўтарэння',
+      statsNew:          'новыя',
+      statsMastered:     'засвоены',
+      btnFlip:           'Перагарнуць',
+      btnAgain:          'Яшчэ раз',
+      btnHard:           'Цяжка',
+      btnGood:           'Добра',
+      btnEasy:           'Лёгка',
+      btnRestart:        'Пачаць спачатку',
+      btnBackBrowse:     'Вярнуцца да агляду',
+      allCaughtUp:       'Усё актуальна!',
+      nextDueIn:         'Наступная картка праз {dur}.',
+      allReviewed:       'Усе карткі прагледжаны.',
+      noPhrases:         'Няма правераных фраз у гэтым выбары.',
+      noPhrasesNote:     'Запісы, пазначаныя «патрабуе праверкі», выключаны з флэшкартак.',
+      noMatchSearch:     'Няма фраз, якія адпаваюць пошуку.',
+      needsReview:       'патрабуе праверкі',
+      listenLabel:       'Слухаць',
+      noteLabel:         'нататка',
+      hideLabel:         'схаваць',
+      nPhrases:          '{n} фраз',
+      nOfPhrases:        '{n} з {total} фраз',
+      nCardsInDeck:      '{n} картак у калодзе',
+      nCardsCompleted:   '{n} картак выканана',
+      noVerifiedPhrases: 'Няма правераных фраз',
+      allCaughtUpStatus: 'Усё актуальна',
+      durationLessHour:  'менш за гадзіну',
+      durationHour:      'г',
+      durationDay:       'д',
+    },
+  };
+
+  function t(key, vars) {
+    const str = (TRANSLATIONS[uiLang] || TRANSLATIONS.en)[key] || (TRANSLATIONS.en[key] || key);
+    if (!vars) return str;
+    return str.replace(/\{(\w+)\}/g, (_, k) => (vars[k] !== undefined ? vars[k] : '{' + k + '}'));
+  }
+
+  function applyLocale() {
+    /* header */
+    document.getElementById('btn-browse').textContent = t('modeBrowse');
+    document.getElementById('btn-cards').textContent  = t('modeCards');
+    const qEl = document.getElementById('q');
+    qEl.placeholder = t('searchPlaceholder');
+    qEl.setAttribute('aria-label', t('searchAriaLabel'));
+    document.getElementById('cat').setAttribute('aria-label', t('filterCategory'));
+    document.getElementById('cat').options[0].textContent = t('allCategories');
+    document.getElementById('lang-grp').setAttribute('aria-label', t('langToggleLabel'));
+    document.getElementById('dir-picker').setAttribute('aria-label', t('dirPickerLabel'));
+
+    /* table headers */
+    document.querySelector('thead th.col-meta').textContent = t('colLevel');
+    document.getElementById('th-pl').textContent = t('colPolish');
+    document.getElementById('th-en').textContent = t('colEnglish');
+    document.getElementById('th-be').textContent = t('colBelarusian');
+
+    /* stats bar */
+    document.getElementById('stat-lbl-due').textContent      = t('statsDue');
+    document.getElementById('stat-lbl-new').textContent      = t('statsNew');
+    document.getElementById('stat-lbl-mastered').textContent = t('statsMastered');
+
+    /* flashcard buttons */
+    document.getElementById('btn-flip').textContent = t('btnFlip');
+    document.querySelector('#btn-again .vb-label').textContent = t('btnAgain');
+    document.querySelector('#btn-hard .vb-label').textContent  = t('btnHard');
+    document.querySelector('#btn-good .vb-label').textContent  = t('btnGood');
+    document.querySelector('#btn-easy .vb-label').textContent  = t('btnEasy');
+    document.getElementById('btn-restart').textContent    = t('btnRestart');
+    document.getElementById('btn-browse-link').textContent = t('btnBackBrowse');
+    document.getElementById('btn-nd-browse').textContent  = t('btnBackBrowse');
+
+    /* nothing-due / empty */
+    document.getElementById('fnd-title').textContent = t('allCaughtUp');
+    const fcEmpty = document.getElementById('fc-empty');
+    fcEmpty.querySelectorAll('p')[0].textContent = t('noPhrases');
+    const small = fcEmpty.querySelector('p:last-child small');
+    if (small) small.textContent = t('noPhrasesNote');
+    document.getElementById('empty').textContent = t('noMatchSearch');
+
+    /* status bar */
+    document.getElementById('nr-text').textContent = t('needsReview');
+
+    /* TTS card buttons */
+    ['tts-front', 'tts-back'].forEach(id => {
+      const btn = document.getElementById(id);
+      btn.title = t('listenLabel');
+      btn.setAttribute('aria-label', t('listenLabel'));
+    });
+
+    /* re-render table so note-btn labels update */
+    if (mode === 'browse' && phrases.length) render();
+  }
 
   /* ── Speech synthesis ──────────────────────────────────────────── */
   const LANG_CODES = {
@@ -977,8 +1215,8 @@ tbody td.col-meta { vertical-align: middle; text-align: center; padding-inline: 
     const btn = document.createElement('button');
     btn.className = 'tts-btn';
     btn.dataset.ttsLang = lang;
-    btn.title = 'Listen';
-    btn.setAttribute('aria-label', 'Listen');
+    btn.title = t('listenLabel');
+    btn.setAttribute('aria-label', t('listenLabel'));
     btn.hidden = !hasVoice(lang);
     btn.innerHTML = SPEAKER_SVG;
     btn.addEventListener('click', e => { e.stopPropagation(); speak(text, lang, btn); });
@@ -1119,7 +1357,7 @@ tbody td.col-meta { vertical-align: middle; text-align: center; padding-inline: 
             '<line x1="6" y1="5.6" x2="6" y2="8.8"/>';
 
           const lbl = document.createElement('span');
-          lbl.textContent = 'note';
+          lbl.textContent = t('noteLabel');
           btn.appendChild(icon);
           btn.appendChild(lbl);
 
@@ -1130,7 +1368,7 @@ tbody td.col-meta { vertical-align: middle; text-align: center; padding-inline: 
           btn.addEventListener('click', () => {
             const open = noteDiv.classList.toggle('open');
             btn.setAttribute('aria-expanded', String(open));
-            lbl.textContent = open ? 'hide' : 'note';
+            lbl.textContent = open ? t('hideLabel') : t('noteLabel');
           });
 
           td.appendChild(document.createElement('br'));
@@ -1147,8 +1385,8 @@ tbody td.col-meta { vertical-align: middle; text-align: center; padding-inline: 
     const total = phrases.length;
     const shown = filtered.length;
     countEl.textContent = shown === total
-      ? total + ' phrases'
-      : shown + ' of ' + total + ' phrases';
+      ? t('nPhrases', { n: total })
+      : t('nOfPhrases', { n: shown, total });
   }
 
   qInput.addEventListener('input', () => { query = qInput.value.trim(); render(); });
@@ -1192,7 +1430,9 @@ tbody td.col-meta { vertical-align: middle; text-align: center; padding-inline: 
     } else {
       const total = phrases.length;
       const shown = phrases.filter(p => !category || p.category === category).length;
-      countEl.textContent = shown === total ? total + ' phrases' : shown + ' of ' + total + ' phrases';
+      countEl.textContent = shown === total
+        ? t('nPhrases', { n: total })
+        : t('nOfPhrases', { n: shown, total });
     }
     syncHdrH();
   }
@@ -1248,9 +1488,9 @@ tbody td.col-meta { vertical-align: middle; text-align: center; padding-inline: 
   }
 
   function formatDuration(ms) {
-    if (ms < 3600000)   return 'less than an hour';
-    if (ms < 86400000)  return Math.round(ms / 3600000) + ' h';
-    return Math.round(ms / 86400000) + ' d';
+    if (ms < 3600000)  return t('durationLessHour');
+    if (ms < 86400000) return Math.round(ms / 3600000) + ' ' + t('durationHour');
+    return Math.round(ms / 86400000) + ' ' + t('durationDay');
   }
 
   /* ══════════════════════════════════════════════════════════════════
@@ -1332,7 +1572,7 @@ tbody td.col-meta { vertical-align: middle; text-align: center; padding-inline: 
       document.getElementById('fc-empty').hidden     = false;
       document.getElementById('fc-fill').style.width  = '0%';
       document.getElementById('fc-count').textContent = '';
-      countEl.textContent = 'No verified phrases';
+      countEl.textContent = t('noVerifiedPhrases');
       return;
     }
 
@@ -1341,15 +1581,15 @@ tbody td.col-meta { vertical-align: middle; text-align: center; padding-inline: 
       document.getElementById('fc-nothing-due').hidden = false;
       const ms = result.nextDue ? result.nextDue - Date.now() : null;
       document.getElementById('fnd-detail').textContent = ms
-        ? 'Next card due in ' + formatDuration(ms) + '.'
-        : 'All cards reviewed.';
+        ? t('nextDueIn', { dur: formatDuration(ms) })
+        : t('allReviewed');
       document.getElementById('fc-fill').style.width  = '100%';
       document.getElementById('fc-count').textContent = '';
-      countEl.textContent = 'All caught up';
+      countEl.textContent = t('allCaughtUpStatus');
       return;
     }
 
-    countEl.textContent = deck.length + ' cards in deck';
+    countEl.textContent = t('nCardsInDeck', { n: deck.length });
     showCard();
   }
 
@@ -1455,7 +1695,7 @@ tbody td.col-meta { vertical-align: middle; text-align: center; padding-inline: 
       '<div class="fc-score-num">' + pct + '%</div>' +
       '<div class="fc-score-detail">✓ ' + fcCorrect + '&thinsp;correct · ✗ ' + fcAgain + '&thinsp;again</div>';
 
-    countEl.textContent = deck.length + ' cards completed';
+    countEl.textContent = t('nCardsCompleted', { n: deck.length });
   }
 
   /* ── Card interaction ────────────────────────────────────────────── */
@@ -1504,7 +1744,24 @@ tbody td.col-meta { vertical-align: middle; text-align: center; padding-inline: 
     });
   });
 
+  /* ── UI language selector ───────────────────────────────────────── */
+  (function () {
+    const btns = document.querySelectorAll('.ui-lang-btn');
+    /* reflect saved language on the buttons */
+    btns.forEach(btn => btn.classList.toggle('on', btn.dataset.uilang === uiLang));
+
+    btns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        uiLang = btn.dataset.uilang;
+        try { localStorage.setItem(LS_LANG_KEY, uiLang); } catch {}
+        btns.forEach(b => b.classList.toggle('on', b.dataset.uilang === uiLang));
+        applyLocale();
+      });
+    });
+  })();
+
   /* ── Init ────────────────────────────────────────────────────────── */
+  applyLocale();
   syncHdrH();
 })();
 </script>

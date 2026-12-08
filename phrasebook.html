@@ -1,0 +1,1337 @@
+<!doctype html>
+<title>PL·EN·BE Phrasebook</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=Source+Sans+3:ital,wght@0,300;0,400;0,600;1,400&display=swap" rel="stylesheet">
+
+<style>
+/* ── Tokens ─────────────────────────────────────────────────────── */
+:root {
+  --bg:           #f5f3ef;
+  --surface:      #ffffff;
+  --surface-alt:  #faf9f7;
+  --border:       #e0dcd4;
+  --border-str:   #cac5bc;
+  --text:         #1c1a17;
+  --text-muted:   #7c786f;
+  --accent:       #b82c2c;
+  --accent-bg:    #fdf2f2;
+  --amber:        #c97d0e;
+  --amber-bg:     #fef9ec;
+  --lv-a1-c:      #2d6a4f;
+  --lv-a1-bg:     #d8f3e9;
+  --lv-a2-c:      #1d6fa4;
+  --lv-a2-bg:     #d6edf8;
+  --card-shadow:  0 2px 16px rgba(0,0,0,.07);
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg:           #141311;
+    --surface:      #1e1c19;
+    --surface-alt:  #252320;
+    --border:       #353129;
+    --border-str:   #4d4840;
+    --text:         #ede9e1;
+    --text-muted:   #98908a;
+    --accent:       #e05454;
+    --accent-bg:    #2a1515;
+    --amber:        #e69b2a;
+    --amber-bg:     #261f0d;
+    --lv-a1-c:      #52b788;
+    --lv-a1-bg:     #0d3324;
+    --lv-a2-c:      #56a8d4;
+    --lv-a2-bg:     #0d2538;
+    --card-shadow:  0 2px 16px rgba(0,0,0,.35);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg:           #141311;
+  --surface:      #1e1c19;
+  --surface-alt:  #252320;
+  --border:       #353129;
+  --border-str:   #4d4840;
+  --text:         #ede9e1;
+  --text-muted:   #98908a;
+  --accent:       #e05454;
+  --accent-bg:    #2a1515;
+  --amber:        #e69b2a;
+  --amber-bg:     #261f0d;
+  --lv-a1-c:      #52b788;
+  --lv-a1-bg:     #0d3324;
+  --lv-a2-c:      #56a8d4;
+  --lv-a2-bg:     #0d2538;
+  --card-shadow:  0 2px 16px rgba(0,0,0,.35);
+  color-scheme: dark;
+}
+
+/* ── Reset & base ────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Source Sans 3', system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+/* ── Sticky header ───────────────────────────────────────────────── */
+.hdr {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 50;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.hdr-title {
+  font-family: 'Libre Baskerville', Georgia, serif;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  flex-shrink: 0;
+  line-height: 1;
+  margin: 0;
+  user-select: none;
+}
+.hdr-title .sep { color: var(--border-str); font-weight: 400; margin: 0 3px; }
+
+/* mode tab strip */
+.mode-tabs {
+  display: flex;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 2px;
+  gap: 2px;
+  flex-shrink: 0;
+}
+.mode-btn {
+  padding: 5px 13px;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background .15s, color .15s, box-shadow .15s;
+  white-space: nowrap;
+}
+.mode-btn.on {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 1px 3px rgba(0,0,0,.1);
+}
+.mode-btn:not(.on):hover { color: var(--text); }
+
+/* shared right-side controls */
+.hdr-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+}
+
+/* search */
+.search-box {
+  position: relative;
+  flex: 1 1 150px;
+  min-width: 130px;
+  max-width: 280px;
+}
+.search-icon {
+  position: absolute;
+  left: 9px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  pointer-events: none;
+}
+#q {
+  width: 100%;
+  padding: 7px 9px 7px 30px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+  transition: border-color .15s;
+}
+#q:focus { border-color: var(--accent); }
+#q::placeholder { color: var(--text-muted); }
+
+/* category select */
+.cat-wrap { position: relative; flex-shrink: 0; }
+#cat {
+  padding: 7px 28px 7px 9px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+  appearance: none;
+  cursor: pointer;
+  transition: border-color .15s;
+  min-width: 110px;
+}
+#cat:focus { border-color: var(--accent); }
+.cat-wrap::after {
+  content: '';
+  position: absolute;
+  right: 9px; top: 50%;
+  transform: translateY(-2px);
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-top: 5px solid var(--text-muted);
+  pointer-events: none;
+}
+
+/* language toggle pills (browse) */
+.lang-grp {
+  display: flex;
+  gap: 3px;
+  flex-shrink: 0;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 3px;
+}
+.lang-btn {
+  padding: 4px 11px;
+  border: none;
+  border-radius: 20px;
+  background: none;
+  color: var(--text-muted);
+  font-family: 'Source Sans 3', sans-serif;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  cursor: pointer;
+  transition: background .15s, color .15s;
+  user-select: none;
+}
+.lang-btn.on { background: var(--accent); color: #fff; }
+.lang-btn:not(.on):hover { background: var(--border); color: var(--text); }
+
+/* direction picker (flashcard) */
+.dir-picker {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+.dir-pair {
+  display: flex;
+  gap: 3px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 2px;
+}
+.dir-btn {
+  padding: 4px 10px;
+  border: none;
+  border-radius: 20px;
+  background: none;
+  color: var(--text-muted);
+  font-family: 'Source Sans 3', sans-serif;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  transition: background .15s, color .15s;
+  white-space: nowrap;
+}
+.dir-btn.on { background: var(--accent); color: #fff; }
+.dir-btn:not(.on):hover { background: var(--border); color: var(--text); }
+
+/* ── Browse table ────────────────────────────────────────────────── */
+.tbl-outer {
+  overflow-x: auto;
+  overflow-y: clip; /* prevents overflow-x from promoting overflow-y to auto, which would break sticky thead */
+  padding: 0 20px 56px;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 500px;
+}
+thead th {
+  padding: 9px 14px;
+  font-family: 'Libre Baskerville', Georgia, serif;
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  text-align: left;
+  border-bottom: 2px solid var(--border-str);
+  position: sticky;
+  top: var(--hdr-h, 55px);
+  background: var(--surface);
+  z-index: 20;
+  white-space: nowrap;
+}
+thead th:first-child { width: 76px; text-align: center; padding-inline: 8px; }
+tbody tr {
+  border-bottom: 1px solid var(--border);
+  border-left: 3px solid transparent;
+  transition: background .1s;
+}
+tbody tr:hover { background: var(--surface-alt); }
+tbody tr.nr   { border-left-color: var(--amber); }
+tbody td { padding: 11px 14px; vertical-align: top; font-size: 15px; }
+tbody td.col-meta { vertical-align: middle; text-align: center; padding-inline: 6px; }
+
+/* level badge */
+.lv {
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+}
+.lv-A1 { background: var(--lv-a1-bg); color: var(--lv-a1-c); }
+.lv-A2 { background: var(--lv-a2-bg); color: var(--lv-a2-c); }
+
+.sc-label {
+  display: block;
+  margin-top: 4px;
+  font-size: 10px;
+  color: var(--text-muted);
+  letter-spacing: 0.03em;
+  line-height: 1.3;
+}
+.phrase { color: var(--text); }
+
+.note-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-top: 5px;
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: inherit;
+  font-size: 12px;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color .12s;
+  line-height: 1.4;
+}
+.note-btn:hover { color: var(--accent); }
+.note-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+.note-body { display: none; margin-top: 5px; font-size: 13px; color: var(--text-muted); font-style: italic; line-height: 1.4; }
+.note-body.open { display: block; }
+
+.empty { text-align: center; padding: 60px 24px; color: var(--text-muted); font-style: italic; }
+
+.err-box {
+  max-width: 540px; margin: 40px auto;
+  padding: 20px 24px;
+  background: var(--accent-bg);
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  line-height: 1.6; font-size: 14px;
+}
+.err-box code { font-size: 13px; background: var(--border); padding: 2px 5px; border-radius: 3px; }
+.err-box strong { display: block; margin-bottom: 8px; font-size: 15px; }
+
+/* ── Flashcard section ───────────────────────────────────────────── */
+#fc-section {
+  padding: 24px 20px 72px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+.fc-top {
+  width: 100%;
+  max-width: 540px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.fc-prog-wrap { flex: 1; }
+.fc-prog {
+  height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.fc-fill {
+  height: 100%;
+  width: 0;
+  background: var(--accent);
+  border-radius: 2px;
+  transition: width .3s ease;
+}
+.fc-count {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+  min-width: 52px;
+  text-align: right;
+}
+
+#fc-card-wrap {
+  width: 100%;
+  max-width: 540px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* 3D card — grid overlap keeps height from the taller face */
+.card-scene { perspective: 1000px; width: 100%; }
+
+.card-inner {
+  display: grid;
+  transform-style: preserve-3d;
+  transition: transform .42s cubic-bezier(.4, 0, .2, 1);
+  cursor: pointer;
+}
+.card-inner:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 15px; }
+.card-inner.flipped { transform: rotateY(180deg); }
+
+.card-face {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  background: var(--surface);
+  border: 1px solid var(--border-str);
+  border-radius: 14px;
+  padding: 36px 28px 28px;
+  box-shadow: var(--card-shadow);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
+  min-height: 200px;
+}
+.card-back { transform: rotateY(180deg); }
+
+/* front face content */
+.cf-lang {
+  font-family: 'Libre Baskerville', Georgia, serif;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  align-self: flex-start;
+}
+.cf-phrase {
+  font-size: clamp(18px, 3vw, 22px);
+  color: var(--text);
+  line-height: 1.4;
+  text-wrap: balance;
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+.cf-meta { display: flex; align-items: center; gap: 8px; align-self: flex-end; }
+.cf-subcat { font-size: 12px; color: var(--text-muted); }
+
+/* back face content */
+.cb-prompt {
+  font-size: 13px;
+  color: var(--text-muted);
+  font-style: italic;
+  line-height: 1.4;
+  text-wrap: balance;
+  align-self: flex-start;
+  opacity: .65;
+}
+.cb-lang {
+  font-family: 'Libre Baskerville', Georgia, serif;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  align-self: flex-start;
+}
+.cb-answer {
+  font-size: clamp(18px, 3vw, 22px);
+  color: var(--text);
+  line-height: 1.4;
+  text-wrap: balance;
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+.cb-note {
+  font-size: 13px;
+  font-style: italic;
+  color: var(--text-muted);
+  line-height: 1.4;
+  text-wrap: balance;
+  align-self: flex-end;
+  max-width: 400px;
+}
+
+/* action buttons */
+.fc-actions { display: flex; justify-content: center; }
+#fc-flip-row, #fc-verdict-row { display: flex; gap: 10px; justify-content: center; }
+
+.btn-fc {
+  padding: 10px 28px;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: opacity .12s, background .12s;
+  letter-spacing: 0.01em;
+}
+.btn-flip { border: 1.5px solid var(--border-str); background: none; color: var(--text); }
+.btn-flip:hover { background: var(--surface-alt); }
+
+.btn-again { border: none; background: var(--accent-bg); color: var(--accent); font-weight: 600; }
+.btn-again:hover { opacity: .8; }
+
+.btn-got { border: none; background: var(--lv-a1-bg); color: var(--lv-a1-c); font-weight: 600; }
+.btn-got:hover { opacity: .8; }
+
+/* empty deck */
+.fc-empty {
+  max-width: 400px;
+  text-align: center;
+  color: var(--text-muted);
+  line-height: 1.6;
+  padding: 20px 0;
+}
+.fc-empty p { margin: 0 0 6px; }
+
+/* results */
+.fc-results {
+  width: 100%;
+  max-width: 400px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 40px 28px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  align-items: center;
+}
+.fc-score-num {
+  font-family: 'Libre Baskerville', Georgia, serif;
+  font-size: 56px;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1;
+}
+.fc-score-detail { font-size: 15px; color: var(--text-muted); margin-top: 6px; }
+.fc-results-btns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+
+.btn-restart { border: none; background: var(--accent); color: #fff; font-weight: 600; }
+.btn-restart:hover { opacity: .9; }
+.btn-browse-link { border: 1.5px solid var(--border-str); background: none; color: var(--text); }
+.btn-browse-link:hover { background: var(--surface-alt); }
+
+/* ── SR: stats bar ───────────────────────────────────────────────── */
+.fc-stats {
+  width: 100%;
+  max-width: 540px;
+  display: flex;
+  gap: 14px;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+.fcs-item { display: flex; align-items: center; gap: 4px; }
+.fcs-dot  { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.fcs-dot-due      { background: var(--accent); }
+.fcs-dot-new      { background: var(--amber); }
+.fcs-dot-mastered { background: var(--lv-a1-c); }
+.fcs-n { font-variant-numeric: tabular-nums; font-weight: 600; color: var(--text); }
+
+/* ── SR: 4-button verdict row ────────────────────────────────────── */
+#fc-verdict-row { flex-wrap: wrap; gap: 8px; }
+
+.btn-verdict {
+  flex: 1 1 60px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 8px 12px;
+  min-width: 60px;
+  max-width: 100px;
+  border: none;
+}
+.vb-label { font-size: 13px; font-weight: 600; line-height: 1; }
+.vb-int   { font-size: 10.5px; opacity: .75; font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
+
+.btn-again { background: var(--accent-bg); color: var(--accent); }
+.btn-hard  { background: var(--amber-bg);  color: var(--amber); }
+.btn-good  { background: var(--lv-a1-bg);  color: var(--lv-a1-c); }
+.btn-easy  { background: var(--lv-a2-bg);  color: var(--lv-a2-c); }
+.btn-again:hover, .btn-hard:hover, .btn-good:hover, .btn-easy:hover { opacity: .8; }
+
+/* ── SR: all-caught-up panel ─────────────────────────────────────── */
+.fc-nothing-due {
+  width: 100%;
+  max-width: 400px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 40px 28px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+}
+.fnd-check {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  background: var(--lv-a1-bg);
+  color: var(--lv-a1-c);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+.fnd-title  { font-family: 'Libre Baskerville', Georgia, serif; font-size: 18px; font-weight: 700; color: var(--text); }
+.fnd-detail { font-size: 14px; color: var(--text-muted); line-height: 1.5; }
+.fnd-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 6px; }
+
+/* ── Status bar ──────────────────────────────────────────────────── */
+.status {
+  position: fixed;
+  bottom: env(safe-area-inset-bottom, 0px);
+  left: 0; right: 0;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  padding: 7px 20px;
+  font-size: 12.5px;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  z-index: 40;
+}
+.nr-legend { display: flex; align-items: center; gap: 6px; }
+.nr-swatch { width: 10px; height: 10px; border-radius: 2px; background: var(--amber); flex-shrink: 0; }
+
+/* ── Responsive ──────────────────────────────────────────────────── */
+@media (max-width: 600px) {
+  .hdr { padding: 10px 14px; }
+  .tbl-outer { padding: 0 0 56px; }
+  #fc-section { padding: 16px 14px 72px; }
+  .status { padding: 7px 14px; }
+  .hdr-title { font-size: 0.9rem; }
+  #cat { min-width: 90px; }
+  .card-face { padding: 28px 18px 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; }
+}
+</style>
+
+<!-- ── Header ──────────────────────────────────────────────────────── -->
+<header class="hdr" id="hdr">
+  <h1 class="hdr-title">PL<span class="sep">·</span>EN<span class="sep">·</span>BE</h1>
+
+  <div class="mode-tabs" role="tablist">
+    <button class="mode-btn on" id="btn-browse" role="tab" aria-selected="true">Browse</button>
+    <button class="mode-btn" id="btn-cards" role="tab" aria-selected="false">Flashcards</button>
+  </div>
+
+  <div class="hdr-controls">
+    <!-- browse-only: search -->
+    <div class="search-box" id="search-wrap">
+      <svg class="search-icon" width="14" height="14" viewBox="0 0 14 14" fill="none"
+           stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+        <circle cx="5.8" cy="5.8" r="4.3"/>
+        <line x1="9" y1="9" x2="12.5" y2="12.5"/>
+      </svg>
+      <input id="q" type="search" placeholder="Search phrases…"
+             autocomplete="off" spellcheck="false" aria-label="Search phrases">
+    </div>
+
+    <!-- shared: category -->
+    <div class="cat-wrap">
+      <select id="cat" aria-label="Filter by category">
+        <option value="">All categories</option>
+      </select>
+    </div>
+
+    <!-- browse-only: language column toggles -->
+    <div class="lang-grp" id="lang-grp" role="group" aria-label="Show or hide language columns">
+      <button class="lang-btn on" data-col="pl" aria-pressed="true">PL</button>
+      <button class="lang-btn on" data-col="en" aria-pressed="true">EN</button>
+      <button class="lang-btn on" data-col="be" aria-pressed="true">BE</button>
+    </div>
+
+    <!-- flashcard-only: direction picker -->
+    <div class="dir-picker" id="dir-picker" hidden role="group" aria-label="Practice direction">
+      <div class="dir-pair">
+        <button class="dir-btn on" data-from="pl" data-to="en">PL → EN</button>
+        <button class="dir-btn"    data-from="en" data-to="pl">EN → PL</button>
+      </div>
+      <div class="dir-pair">
+        <button class="dir-btn" data-from="pl" data-to="be">PL → BE</button>
+        <button class="dir-btn" data-from="be" data-to="pl">BE → PL</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ── Flashcard section ───────────────────────────────────────────── -->
+<section id="fc-section" hidden aria-label="Flashcard practice">
+  <!-- Stats bar -->
+  <div class="fc-stats" id="fc-stats" hidden>
+    <span class="fcs-item">
+      <span class="fcs-dot fcs-dot-due" aria-hidden="true"></span>
+      <span class="fcs-n" id="fcs-due-n">0</span> due
+    </span>
+    <span class="fcs-item">
+      <span class="fcs-dot fcs-dot-new" aria-hidden="true"></span>
+      <span class="fcs-n" id="fcs-new-n">0</span> new
+    </span>
+    <span class="fcs-item">
+      <span class="fcs-dot fcs-dot-mastered" aria-hidden="true"></span>
+      <span class="fcs-n" id="fcs-mastered-n">0</span> mastered
+    </span>
+  </div>
+
+  <!-- Progress bar -->
+  <div class="fc-top">
+    <div class="fc-prog-wrap">
+      <div class="fc-prog"><div class="fc-fill" id="fc-fill"></div></div>
+    </div>
+    <span class="fc-count" id="fc-count" aria-live="polite"></span>
+  </div>
+
+  <!-- Card + actions -->
+  <div id="fc-card-wrap">
+    <div class="card-scene">
+      <div class="card-inner" id="card"
+           role="button" tabindex="0"
+           aria-label="Flashcard — press Space or Enter to flip">
+        <!-- Front face -->
+        <div class="card-face card-front">
+          <div class="cf-lang" id="cf-lang"></div>
+          <div class="cf-phrase" id="cf-phrase"></div>
+          <div class="cf-meta">
+            <span class="lv" id="cf-lv"></span>
+            <span class="cf-subcat" id="cf-subcat"></span>
+          </div>
+        </div>
+        <!-- Back face -->
+        <div class="card-face card-back">
+          <div class="cb-prompt" id="cb-prompt"></div>
+          <div class="cb-lang" id="cb-lang"></div>
+          <div class="cb-answer" id="cb-answer"></div>
+          <div class="cb-note" id="cb-note"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fc-actions">
+      <div id="fc-flip-row">
+        <button class="btn-fc btn-flip" id="btn-flip">Flip</button>
+      </div>
+      <div id="fc-verdict-row" hidden>
+        <button class="btn-fc btn-verdict btn-again" id="btn-again">
+          <span class="vb-label">Again</span>
+          <span class="vb-int" id="vint-again"></span>
+        </button>
+        <button class="btn-fc btn-verdict btn-hard" id="btn-hard">
+          <span class="vb-label">Hard</span>
+          <span class="vb-int" id="vint-hard"></span>
+        </button>
+        <button class="btn-fc btn-verdict btn-good" id="btn-good">
+          <span class="vb-label">Good</span>
+          <span class="vb-int" id="vint-good"></span>
+        </button>
+        <button class="btn-fc btn-verdict btn-easy" id="btn-easy">
+          <span class="vb-label">Easy</span>
+          <span class="vb-int" id="vint-easy"></span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- All caught up -->
+  <div id="fc-nothing-due" class="fc-nothing-due" hidden>
+    <div class="fnd-check" aria-hidden="true">✓</div>
+    <div class="fnd-title">All caught up!</div>
+    <div class="fnd-detail" id="fnd-detail"></div>
+    <div class="fnd-actions">
+      <button class="btn-fc btn-browse-link" id="btn-nd-browse">Back to browse</button>
+    </div>
+  </div>
+
+  <!-- Empty deck -->
+  <div id="fc-empty" class="fc-empty" hidden>
+    <p>No verified phrases in this selection.</p>
+    <p><small>Entries marked "needs review" are excluded from flashcards.</small></p>
+  </div>
+
+  <!-- Results -->
+  <div id="fc-results" class="fc-results" hidden>
+    <div class="fc-score" id="fc-score"></div>
+    <div class="fc-results-btns">
+      <button class="btn-fc btn-restart"    id="btn-restart">Restart deck</button>
+      <button class="btn-fc btn-browse-link" id="btn-browse-link">Back to browse</button>
+    </div>
+  </div>
+</section>
+
+<!-- ── Browse section ──────────────────────────────────────────────── -->
+<div id="browse-section">
+  <div class="tbl-outer">
+    <table id="tbl" aria-label="Phrasebook">
+      <thead>
+        <tr>
+          <th class="col-meta" scope="col">Level</th>
+          <th id="th-pl" scope="col">Polish</th>
+          <th id="th-en" scope="col">English</th>
+          <th id="th-be" scope="col">Belarusian</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+    <div id="empty" class="empty" hidden>No phrases match your search.</div>
+    <div id="errbox" class="err-box" hidden></div>
+  </div>
+</div>
+
+<!-- ── Status bar ─────────────────────────────────────────────────── -->
+<footer class="status">
+  <span id="count" aria-live="polite"></span>
+  <span class="nr-legend" id="nr-legend">
+    <span class="nr-swatch" aria-hidden="true"></span>
+    needs review
+  </span>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ── Shared state ───────────────────────────────────────────────── */
+  let phrases  = [];
+  let category = '';
+  let mode     = 'browse';   // 'browse' | 'cards'
+
+  /* browse */
+  let query = '';
+  const hidden = { pl: false, en: false, be: false };
+
+  /* flashcard */
+  let deck     = [];
+  let deckIdx  = 0;
+  let flipped  = false;
+  let fcCorrect = 0;
+  let fcAgain   = 0;
+  let fcFrom   = 'pl';
+  let fcTo     = 'en';
+
+  /* ── Element refs ───────────────────────────────────────────────── */
+  const tbody    = document.getElementById('tbody');
+  const countEl  = document.getElementById('count');
+  const catSel   = document.getElementById('cat');
+  const qInput   = document.getElementById('q');
+  const emptyEl  = document.getElementById('empty');
+  const errEl    = document.getElementById('errbox');
+  const nrLegend = document.getElementById('nr-legend');
+
+  /* ── Sticky header offset ────────────────────────────────────────── */
+  function syncHdrH() {
+    const h = document.getElementById('hdr');
+    if (h) document.documentElement.style.setProperty('--hdr-h', h.offsetHeight + 'px');
+  }
+  window.addEventListener('resize', syncHdrH);
+
+  /* ── Fetch data ─────────────────────────────────────────────────── */
+  fetch('./data/phrases.json')
+    .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(data => {
+      phrases = Array.isArray(data) ? data : [];
+      buildCatSelect();
+      render();
+      syncHdrH();
+    })
+    .catch(err => {
+      errEl.hidden = false;
+      errEl.innerHTML =
+        '<strong>Could not load data/phrases.json</strong>' +
+        'Serve the project over HTTP (not <code>file://</code>):<br><br>' +
+        '<code>python -m http.server 8080</code><br>' +
+        'then open <code>http://localhost:8080/phrasebook.html</code><br><br>' +
+        '<small style="opacity:.7">(' + err.message + ')</small>';
+      countEl.textContent = '';
+    });
+
+  /* ── Category dropdown ──────────────────────────────────────────── */
+  function buildCatSelect() {
+    const cats = [...new Set(phrases.map(p => p.category).filter(Boolean))].sort();
+    cats.forEach(c => {
+      const opt = document.createElement('option');
+      opt.value = c;
+      opt.textContent = c.replace(/_/g, ' ');
+      catSel.appendChild(opt);
+    });
+  }
+
+  /* ══════════════════════════════════════════════════════════════════
+     BROWSE
+  ══════════════════════════════════════════════════════════════════ */
+
+  function render() {
+    const q = query.toLowerCase();
+    const filtered = phrases.filter(p => {
+      if (category && p.category !== category) return false;
+      if (!q) return true;
+      return [p.pl, p.en, p.be, p.notes].some(v => v && v.toLowerCase().includes(q));
+    });
+
+    tbody.innerHTML = '';
+    emptyEl.hidden = filtered.length > 0;
+
+    const frag = document.createDocumentFragment();
+    filtered.forEach(p => {
+      const tr = document.createElement('tr');
+      if (p.needs_review) tr.classList.add('nr');
+
+      /* meta cell */
+      const tdMeta = document.createElement('td');
+      tdMeta.className = 'col-meta';
+      if (p.level) {
+        const lv = document.createElement('span');
+        lv.className = 'lv lv-' + p.level;
+        lv.textContent = p.level;
+        tdMeta.appendChild(lv);
+      }
+      if (p.subcategory) {
+        const sc = document.createElement('span');
+        sc.className = 'sc-label';
+        sc.textContent = p.subcategory.replace(/_/g, ' ');
+        tdMeta.appendChild(sc);
+      }
+      tr.appendChild(tdMeta);
+
+      /* language cells */
+      ['pl', 'en', 'be'].forEach(lang => {
+        const td = document.createElement('td');
+        td.className = 'col-' + lang;
+        if (hidden[lang]) td.hidden = true;
+
+        const phrase = document.createElement('span');
+        phrase.className = 'phrase';
+        phrase.textContent = p[lang] || '—';
+        td.appendChild(phrase);
+
+        if (lang === 'pl' && p.notes) {
+          const btn = document.createElement('button');
+          btn.className = 'note-btn';
+          btn.setAttribute('aria-expanded', 'false');
+
+          const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+          icon.setAttribute('width', '11'); icon.setAttribute('height', '11');
+          icon.setAttribute('viewBox', '0 0 12 12');
+          icon.setAttribute('fill', 'none');
+          icon.setAttribute('stroke', 'currentColor');
+          icon.setAttribute('stroke-width', '1.5');
+          icon.setAttribute('aria-hidden', 'true');
+          icon.innerHTML =
+            '<circle cx="6" cy="6" r="5"/>' +
+            '<circle cx="6" cy="3.8" r=".8" fill="currentColor" stroke="none"/>' +
+            '<line x1="6" y1="5.6" x2="6" y2="8.8"/>';
+
+          const lbl = document.createElement('span');
+          lbl.textContent = 'note';
+          btn.appendChild(icon);
+          btn.appendChild(lbl);
+
+          const noteDiv = document.createElement('div');
+          noteDiv.className = 'note-body';
+          noteDiv.textContent = p.notes;
+
+          btn.addEventListener('click', () => {
+            const open = noteDiv.classList.toggle('open');
+            btn.setAttribute('aria-expanded', String(open));
+            lbl.textContent = open ? 'hide' : 'note';
+          });
+
+          td.appendChild(document.createElement('br'));
+          td.appendChild(btn);
+          td.appendChild(noteDiv);
+        }
+        tr.appendChild(td);
+      });
+
+      frag.appendChild(tr);
+    });
+    tbody.appendChild(frag);
+
+    const total = phrases.length;
+    const shown = filtered.length;
+    countEl.textContent = shown === total
+      ? total + ' phrases'
+      : shown + ' of ' + total + ' phrases';
+  }
+
+  qInput.addEventListener('input', () => { query = qInput.value.trim(); render(); });
+
+  document.querySelectorAll('.lang-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const col = btn.dataset.col;
+      hidden[col] = !hidden[col];
+      btn.classList.toggle('on', !hidden[col]);
+      btn.setAttribute('aria-pressed', String(!hidden[col]));
+      const th = document.getElementById('th-' + col);
+      if (th) th.hidden = hidden[col];
+      tbody.querySelectorAll('.col-' + col).forEach(td => { td.hidden = hidden[col]; });
+    });
+  });
+
+  /* ══════════════════════════════════════════════════════════════════
+     MODE SWITCH
+  ══════════════════════════════════════════════════════════════════ */
+
+  function setMode(newMode) {
+    mode = newMode;
+    const isBrowse = mode === 'browse';
+
+    document.getElementById('btn-browse').classList.toggle('on', isBrowse);
+    document.getElementById('btn-cards').classList.toggle('on', !isBrowse);
+    document.getElementById('btn-browse').setAttribute('aria-selected', String(isBrowse));
+    document.getElementById('btn-cards').setAttribute('aria-selected', String(!isBrowse));
+
+    document.getElementById('search-wrap').hidden = !isBrowse;
+    document.getElementById('lang-grp').hidden    = !isBrowse;
+    document.getElementById('dir-picker').hidden  = isBrowse;
+
+    document.getElementById('browse-section').hidden = !isBrowse;
+    document.getElementById('fc-section').hidden     = isBrowse;
+
+    nrLegend.hidden = !isBrowse;
+
+    if (!isBrowse) {
+      startDeck();
+    } else {
+      const total = phrases.length;
+      const shown = phrases.filter(p => !category || p.category === category).length;
+      countEl.textContent = shown === total ? total + ' phrases' : shown + ' of ' + total + ' phrases';
+    }
+    syncHdrH();
+  }
+
+  document.getElementById('btn-browse').addEventListener('click', () => setMode('browse'));
+  document.getElementById('btn-cards').addEventListener('click',  () => setMode('cards'));
+
+  catSel.addEventListener('change', () => {
+    category = catSel.value;
+    if (mode === 'browse') render();
+    else startDeck();
+  });
+
+  /* ══════════════════════════════════════════════════════════════════
+     SPACED REPETITION  (SM-2)
+  ══════════════════════════════════════════════════════════════════ */
+
+  const LS_KEY = 'lang-trainer-sr';
+
+  /* progress: { [cardKey]: { repetitions, interval, easeFactor, nextReview } } */
+  let progress = (function () {
+    try { return JSON.parse(localStorage.getItem(LS_KEY) || '{}'); } catch { return {}; }
+  })();
+
+  function saveProgress() {
+    try { localStorage.setItem(LS_KEY, JSON.stringify(progress)); } catch {}
+  }
+
+  function cardKey(id, from, to) { return id + ':' + from + '-' + to; }
+
+  /* SM-2: quality 1=again, 3=hard, 4=good, 5=easy */
+  function sm2(state, quality) {
+    let { repetitions = 0, interval = 1, easeFactor = 2.5 } = state || {};
+    if (quality >= 3) {
+      if      (repetitions === 0) interval = 1;
+      else if (repetitions === 1) interval = 6;
+      else                        interval = Math.round(interval * easeFactor);
+      easeFactor = Math.max(1.3, easeFactor + 0.1 - (5 - quality) * (0.08 + (5 - quality) * 0.02));
+      repetitions++;
+    } else {
+      repetitions = 0;
+      interval    = 1;
+      easeFactor  = Math.max(1.3, easeFactor - 0.2);
+    }
+    return { repetitions, interval, easeFactor, nextReview: Date.now() + interval * 86400000 };
+  }
+
+  function formatInterval(days) {
+    if (days < 1)  return '<1 d';
+    if (days < 30) return days + ' d';
+    const mo = Math.round(days / 30);
+    return mo + ' mo';
+  }
+
+  function formatDuration(ms) {
+    if (ms < 3600000)   return 'less than an hour';
+    if (ms < 86400000)  return Math.round(ms / 3600000) + ' h';
+    return Math.round(ms / 86400000) + ' d';
+  }
+
+  /* ══════════════════════════════════════════════════════════════════
+     FLASHCARDS
+  ══════════════════════════════════════════════════════════════════ */
+
+  function shuffle(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  /* Returns { cards[], reason, nextDue?, stats } */
+  function buildDeck() {
+    const pool     = category ? phrases.filter(p => p.category === category) : phrases;
+    const eligible = pool.filter(p => !p.needs_review && p[fcFrom] && p[fcTo]);
+
+    if (!eligible.length) return { cards: [], reason: 'no-eligible', stats: null };
+
+    const now      = Date.now();
+    const due      = [];   // overdue
+    const newCards = [];   // never seen
+    const upcoming = [];   // reviewed, not due yet
+
+    eligible.forEach(p => {
+      const st = progress[cardKey(p.id, fcFrom, fcTo)];
+      if (!st)                     newCards.push(p);
+      else if (st.nextReview <= now) due.push({ p, overdue: now - st.nextReview });
+      else                         upcoming.push({ p, dueAt: st.nextReview });
+    });
+
+    const mastered = upcoming.filter(u => {
+      const st = progress[cardKey(u.p.id, fcFrom, fcTo)];
+      return st && st.interval >= 21;
+    }).length;
+
+    const stats = { due: due.length, newCount: newCards.length, mastered };
+
+    if (!due.length && !newCards.length) {
+      upcoming.sort((a, b) => a.dueAt - b.dueAt);
+      return { cards: [], reason: 'all-done', nextDue: upcoming[0]?.dueAt, stats };
+    }
+
+    due.sort((a, b) => b.overdue - a.overdue);
+    shuffle(newCards);
+    return { cards: [...due.map(d => d.p), ...newCards], reason: 'ok', stats };
+  }
+
+  function updateStatsBar(stats) {
+    const bar = document.getElementById('fc-stats');
+    if (!stats) { bar.hidden = true; return; }
+    bar.hidden = false;
+    document.getElementById('fcs-due-n').textContent      = stats.due;
+    document.getElementById('fcs-new-n').textContent      = stats.newCount;
+    document.getElementById('fcs-mastered-n').textContent = stats.mastered;
+  }
+
+  function startDeck() {
+    deckIdx   = 0;
+    fcCorrect = 0;
+    fcAgain   = 0;
+    flipped   = false;
+
+    const result = buildDeck();
+    deck = result.cards;
+
+    updateStatsBar(result.stats);
+
+    /* hide all panels */
+    document.getElementById('fc-results').hidden     = true;
+    document.getElementById('fc-empty').hidden       = true;
+    document.getElementById('fc-nothing-due').hidden = true;
+    document.getElementById('fc-card-wrap').hidden   = false;
+
+    if (result.reason === 'no-eligible') {
+      document.getElementById('fc-card-wrap').hidden = true;
+      document.getElementById('fc-empty').hidden     = false;
+      document.getElementById('fc-fill').style.width  = '0%';
+      document.getElementById('fc-count').textContent = '';
+      countEl.textContent = 'No verified phrases';
+      return;
+    }
+
+    if (result.reason === 'all-done') {
+      document.getElementById('fc-card-wrap').hidden   = true;
+      document.getElementById('fc-nothing-due').hidden = false;
+      const ms = result.nextDue ? result.nextDue - Date.now() : null;
+      document.getElementById('fnd-detail').textContent = ms
+        ? 'Next card due in ' + formatDuration(ms) + '.'
+        : 'All cards reviewed.';
+      document.getElementById('fc-fill').style.width  = '100%';
+      document.getElementById('fc-count').textContent = '';
+      countEl.textContent = 'All caught up';
+      return;
+    }
+
+    countEl.textContent = deck.length + ' cards in deck';
+    showCard();
+  }
+
+  function showCard() {
+    const p = deck[deckIdx];
+
+    document.getElementById('cf-lang').textContent   = fcFrom.toUpperCase();
+    document.getElementById('cf-phrase').textContent = p[fcFrom] || '—';
+
+    const lvEl = document.getElementById('cf-lv');
+    lvEl.textContent = p.level || '';
+    lvEl.className   = 'lv' + (p.level ? ' lv-' + p.level : '');
+
+    document.getElementById('cf-subcat').textContent = p.subcategory
+      ? p.subcategory.replace(/_/g, ' ') : '';
+
+    document.getElementById('cb-lang').textContent   = fcTo.toUpperCase();
+    document.getElementById('cb-answer').textContent = p[fcTo] || '—';
+    document.getElementById('cb-prompt').textContent = p[fcFrom] || '';
+
+    const noteEl = document.getElementById('cb-note');
+    noteEl.textContent = p.notes || '';
+    noteEl.hidden = !p.notes;
+
+    const pct = Math.round(deckIdx / deck.length * 100);
+    document.getElementById('fc-fill').style.width  = pct + '%';
+    document.getElementById('fc-count').textContent = (deckIdx + 1) + ' / ' + deck.length;
+
+    /* reset flip without animation */
+    const cardEl = document.getElementById('card');
+    cardEl.style.transition = 'none';
+    cardEl.classList.remove('flipped');
+    flipped = false;
+    requestAnimationFrame(() => requestAnimationFrame(() => { cardEl.style.transition = ''; }));
+
+    document.getElementById('fc-flip-row').hidden    = false;
+    document.getElementById('fc-verdict-row').hidden = true;
+
+    cardEl.setAttribute('aria-label',
+      'Flashcard: ' + fcFrom.toUpperCase() + ' — ' + (p[fcFrom] || '') +
+      '. Press Space or Enter to flip.');
+  }
+
+  function updateVerdictPreviews() {
+    const p  = deck[deckIdx];
+    const st = p ? progress[cardKey(p.id, fcFrom, fcTo)] : null;
+    document.getElementById('vint-again').textContent = formatInterval(1);
+    document.getElementById('vint-hard').textContent  = formatInterval(sm2(st, 3).interval);
+    document.getElementById('vint-good').textContent  = formatInterval(sm2(st, 4).interval);
+    document.getElementById('vint-easy').textContent  = formatInterval(sm2(st, 5).interval);
+  }
+
+  function flipCard() {
+    if (flipped) return;
+    flipped = true;
+    const cardEl = document.getElementById('card');
+    cardEl.classList.add('flipped');
+    document.getElementById('fc-flip-row').hidden    = true;
+    document.getElementById('fc-verdict-row').hidden = false;
+    updateVerdictPreviews();
+    cardEl.setAttribute('aria-label',
+      'Answer: ' + fcTo.toUpperCase() + ' — ' +
+      (deck[deckIdx] ? deck[deckIdx][fcTo] : '') +
+      '. Rate your recall: Again, Hard, Good, or Easy.');
+  }
+
+  function advance(quality) {
+    const p  = deck[deckIdx];
+    const key = cardKey(p.id, fcFrom, fcTo);
+    progress[key] = sm2(progress[key], quality);
+    saveProgress();
+
+    if (quality >= 3) fcCorrect++; else fcAgain++;
+    deckIdx++;
+    if (deckIdx >= deck.length) { showResults(); return; }
+    showCard();
+  }
+
+  function showResults() {
+    document.getElementById('fc-card-wrap').hidden = true;
+    document.getElementById('fc-results').hidden   = false;
+
+    document.getElementById('fc-fill').style.width  = '100%';
+    document.getElementById('fc-count').textContent = deck.length + ' / ' + deck.length;
+
+    const pct = deck.length > 0 ? Math.round(fcCorrect / deck.length * 100) : 0;
+    document.getElementById('fc-score').innerHTML =
+      '<div class="fc-score-num">' + pct + '%</div>' +
+      '<div class="fc-score-detail">✓ ' + fcCorrect + '&thinsp;correct · ✗ ' + fcAgain + '&thinsp;again</div>';
+
+    countEl.textContent = deck.length + ' cards completed';
+  }
+
+  /* ── Card interaction ────────────────────────────────────────────── */
+  const cardEl = document.getElementById('card');
+
+  cardEl.addEventListener('click', flipCard);
+  cardEl.addEventListener('keydown', e => {
+    if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flipCard(); }
+  });
+
+  document.getElementById('btn-flip').addEventListener('click', e => {
+    e.stopPropagation();
+    flipCard();
+  });
+  document.getElementById('btn-again').addEventListener('click', () => advance(1));
+  document.getElementById('btn-hard').addEventListener('click',  () => advance(3));
+  document.getElementById('btn-good').addEventListener('click',  () => advance(4));
+  document.getElementById('btn-easy').addEventListener('click',  () => advance(5));
+  document.getElementById('btn-restart').addEventListener('click', startDeck);
+  document.getElementById('btn-browse-link').addEventListener('click',   () => setMode('browse'));
+  document.getElementById('btn-nd-browse').addEventListener('click', () => setMode('browse'));
+
+  /* ── Direction picker ────────────────────────────────────────────── */
+  document.querySelectorAll('.dir-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.dir-btn').forEach(b => {
+        b.classList.remove('on');
+        b.setAttribute('aria-pressed', 'false');
+      });
+      btn.classList.add('on');
+      btn.setAttribute('aria-pressed', 'true');
+      fcFrom = btn.dataset.from;
+      fcTo   = btn.dataset.to;
+      if (mode === 'cards') startDeck();
+    });
+  });
+
+  /* ── Init ────────────────────────────────────────────────────────── */
+  syncHdrH();
+})();
+</script>

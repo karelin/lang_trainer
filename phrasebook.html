@@ -3,6 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 
+<link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=Source+Sans+3:ital,wght@0,300;0,400;0,600;1,400&display=swap" rel="stylesheet">
@@ -108,6 +109,7 @@ body {
   user-select: none;
 }
 .hdr-title .sep { color: var(--border-str); font-weight: 400; margin: 0 3px; }
+.hdr-logo { display: block; height: 28px; width: auto; }
 
 /* mode tab strip */
 .mode-tabs {
@@ -710,15 +712,104 @@ tbody td.col-meta { vertical-align: middle; text-align: center; padding-inline: 
 .ui-lang-btn:not(.on):hover { background: var(--surface-alt); color: var(--text); }
 
 /* ── Responsive ──────────────────────────────────────────────────── */
-@media (max-width: 600px) {
-  .hdr { padding: 10px 14px; }
-  .tbl-outer { padding: 0 0 56px; }
-  #fc-section { padding: 16px 14px 72px; }
-  .status { padding: 7px 14px; }
-  .hdr-title { font-size: 0.9rem; }
-  #cat { min-width: 90px; }
-  .card-face { padding: 28px 18px 20px; }
+
+/* mid-range 640–760 px: compact header to prevent double-wrap */
+@media (max-width: 760px) {
+  .search-box { min-width: 100px; max-width: 220px; }
+  #cat        { min-width: 85px; }
 }
+
+/* mobile ≤ 640 px: card reflow + padding adjustments */
+@media (max-width: 640px) {
+  /* header */
+  .hdr { padding: 10px 14px; gap: 8px; }
+  #cat { min-width: 80px; }
+
+  /* remove horizontal-scroll container (thead hidden; sticky trick no longer needed) */
+  .tbl-outer {
+    padding: 0 0 56px;
+    overflow-x: visible;
+    overflow-y: visible;
+  }
+
+  /* ── table → card reflow ──────────────────────────────────────── */
+  #tbl               { display: block; min-width: 0; }
+  #tbl thead         { display: none; }
+  #tbl tbody         { display: block; }
+
+  #tbl tbody tr {
+    display: block;
+    border: 1px solid var(--border);   /* resets the existing 4-side border */
+    border-left: 3px solid transparent;
+    border-radius: 10px;
+    margin: 0 14px 10px;
+    padding: 10px 12px 12px;
+    background: var(--surface);
+    box-shadow: var(--card-shadow);
+    transition: background .1s;
+  }
+  #tbl tbody tr.nr    { border-left-color: var(--amber); }
+  #tbl tbody tr:hover { background: var(--surface-alt); }
+
+  /* meta cell: level badge + subcategory as a flex header row */
+  #tbl tbody td.col-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 0 8px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  #tbl tbody td.col-meta .sc-label {
+    display: inline;
+    margin-top: 0;
+    font-size: 11px;
+  }
+
+  /* language cells: indented block with absolute lang label */
+  #tbl tbody td.col-pl,
+  #tbl tbody td.col-en,
+  #tbl tbody td.col-be {
+    display: block;
+    padding: 5px 0 5px 36px;
+    position: relative;
+    font-size: 14px;
+  }
+
+  /* language label content (PL/EN/BE are identifiers, same in all UI languages) */
+  #tbl tbody td.col-pl::before { content: 'PL'; }
+  #tbl tbody td.col-en::before { content: 'EN'; }
+  #tbl tbody td.col-be::before { content: 'BE'; }
+
+  #tbl tbody td.col-pl::before,
+  #tbl tbody td.col-en::before,
+  #tbl tbody td.col-be::before {
+    position: absolute;
+    left: 0;
+    top: 7px;
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    line-height: 1;
+    width: 28px;
+  }
+
+  /* flashcard */
+  #fc-section { padding: 16px 14px 72px; }
+  .card-face  { padding: 28px 18px 20px; }
+
+  /* status bar */
+  .status { padding: 7px 14px; }
+}
+
+/* landscape phone: prevent card overflow on short viewports */
+@media (max-height: 500px) and (orientation: landscape) {
+  #fc-section { padding: 10px 14px 56px; gap: 12px; }
+  .card-face  { min-height: 140px; padding: 20px 18px 16px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; }
 }
@@ -726,7 +817,9 @@ tbody td.col-meta { vertical-align: middle; text-align: center; padding-inline: 
 
 <!-- ── Header ──────────────────────────────────────────────────────── -->
 <header class="hdr" id="hdr">
-  <h1 class="hdr-title">PL<span class="sep">·</span>EN<span class="sep">·</span>BE</h1>
+  <h1 class="hdr-title">
+    <img src="assets/Logo.png" alt="PL·EN·BE Phrasebook" class="hdr-logo">
+  </h1>
 
   <div class="mode-tabs" role="tablist">
     <button class="mode-btn on" id="btn-browse" role="tab" aria-selected="true">Browse</button>
@@ -1251,6 +1344,7 @@ tbody td.col-meta { vertical-align: middle; text-align: center; padding-inline: 
     if (h) document.documentElement.style.setProperty('--hdr-h', h.offsetHeight + 'px');
   }
   window.addEventListener('resize', syncHdrH);
+  window.addEventListener('orientationchange', () => setTimeout(syncHdrH, 100));
 
   /* ── Fetch data ─────────────────────────────────────────────────── */
   fetch('./data/phrases.json')

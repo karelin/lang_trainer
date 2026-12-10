@@ -1752,17 +1752,27 @@ tbody td.col-meta { vertical-align: middle; text-align: center; padding-inline: 
   }
 
   function flipCard() {
-    if (flipped) return;
-    flipped = true;
     const cardEl = document.getElementById('card');
-    cardEl.classList.add('flipped');
-    document.getElementById('fc-flip-row').hidden    = true;
-    document.getElementById('fc-verdict-row').hidden = false;
-    updateVerdictPreviews();
-    cardEl.setAttribute('aria-label',
-      'Answer: ' + fcTo.toUpperCase() + ' — ' +
-      (deck[deckIdx] ? deck[deckIdx][fcTo] : '') +
-      '. Rate your recall: Again, Hard, Good, or Easy.');
+    if (flipped) {
+      flipped = false;
+      cardEl.classList.remove('flipped');
+      document.getElementById('fc-flip-row').hidden    = false;
+      document.getElementById('fc-verdict-row').hidden = true;
+      const p = deck[deckIdx];
+      cardEl.setAttribute('aria-label',
+        'Flashcard: ' + fcFrom.toUpperCase() + ' — ' + (p ? p[fcFrom] : '') +
+        '. Press Space or Enter to flip.');
+    } else {
+      flipped = true;
+      cardEl.classList.add('flipped');
+      document.getElementById('fc-flip-row').hidden    = true;
+      document.getElementById('fc-verdict-row').hidden = false;
+      updateVerdictPreviews();
+      cardEl.setAttribute('aria-label',
+        'Answer: ' + fcTo.toUpperCase() + ' — ' +
+        (deck[deckIdx] ? deck[deckIdx][fcTo] : '') +
+        '. Rate your recall: Again, Hard, Good, or Easy.');
+    }
   }
 
   function advance(quality) {
